@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { t } from '../i18n';
+
+const dict = t('zh');
+const en = t('en');
+---
+
+<Base locale="zh" title={dict.notFound.title}>
+  <main class="grid-bg">
+    <div class="mx-auto flex max-w-[1200px] flex-col items-start gap-4 px-5 py-32 sm:px-8">
+      <p class="font-mono text-sm text-accent">404</p>
+      <h1 class="text-4xl font-bold tracking-tight">{dict.notFound.title}</h1>
+      <p class="text-muted">{dict.notFound.body} <span lang="en">{en.notFound.body}</span></p>
+      <div class="mt-4 flex gap-3 text-sm">
+        <a href="/" class="inline-flex h-10 items-center rounded-lg bg-accent px-4 font-semibold text-on-accent hover:text-on-accent">{dict.notFound.home}</a>
+        <a href="/en/" lang="en" class="inline-flex h-10 items-center rounded-lg border border-line-strong px-4 text-fg">{en.notFound.home}</a>
+      </div>
+    </div>
+  </main>
+</Base>

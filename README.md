@@ -7,6 +7,7 @@ INX Connect is a self-hosted project for managing 3x-ui panels across VPS nodes.
 | [Gateway](packages/inx-gateway/README.md) | VPS installation, pairing, and inbound queries | `curl -fsSL https://inx.sh/bootstrap \| sudo bash` |
 | [Control API](packages/inx-control-api/README.md) | Controller: admin login, pairs and syncs machines (gateways), builds subscriptions, serves the console over HTTP or, after `sudo inx-connect domain`, HTTPS; Docker image `inxsh/inx-connect` | `curl -fsSL https://inx.sh/connect \| sudo bash` |
 | [Console](packages/inx-console/) | React + Vite web UI, bundled into the controller image | — |
+| [Site](packages/inx-site/) | The inx.sh website and docs (Astro, static), Chinese at `/` and English at `/en/` | `pnpm --filter @inx.sh/site build` → `packages/inx-site/dist` |
 
 ## Development
 
@@ -23,7 +24,9 @@ See the [gateway guide](packages/inx-gateway/README.md) to install a node, test 
 
 ## Hosting inx.sh
 
-Both installers are plain files at the repository root (`bootstrap.sh` for the gateway, `connect.sh` for the controller). The `inx.sh` host redirects to their copies on the `main` branch; change them on `main` and merge `main` into the development branch. Inside the Nginx HTTPS server block:
+Both installers are plain files at the repository root (`bootstrap.sh` for the gateway, `connect.sh` for the controller). The `inx.sh` host redirects to their copies on the `main` branch; change them on `main` and merge `main` into the development branch.
+
+The website is static files: build it with `pnpm --filter @inx.sh/site build` and copy `packages/inx-site/dist/` to the server, for example to `/var/www/inx.sh`. Inside the Nginx HTTPS server block, the exact-match redirects win over the site:
 
 ```nginx
 location = /bootstrap {
@@ -31,6 +34,15 @@ location = /bootstrap {
 }
 location = /connect {
     return 302 https://raw.githubusercontent.com/TonyL1u/inx.sh/main/connect.sh;
+}
+
+root /var/www/inx.sh;
+error_page 404 /404.html;
+location / {
+    try_files $uri $uri/ =404;
+}
+location /_astro/ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
 }
 ```
 

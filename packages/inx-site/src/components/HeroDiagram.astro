@@ -1,0 +1,338 @@
+---
+// The hero's node diagram: three gateways sync to the controller, which hands
+// subscription links to two devices. Pure HTML and CSS: the packets follow
+// `offset-path`, whose coordinates are the diagram box's own pixels. Two layouts
+// share the markup: `wide` from the sm breakpoint up, `compact` below it.
+import type { Dict } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  dict: Dict;
+}
+
+const { dict } = Astro.props;
+
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface Layout {
+  name: 'wide' | 'compact';
+  w: number;
+  h: number;
+  /** VPS cards */
+  nodes: Box[];
+  /** gateway line under each node name */
+  port: string;
+  connect: Box;
+  icon: number;
+  devices: Box[];
+  /** y of the bus that joins the gateways, and of the bus that splits to the devices */
+  busTop: number;
+  busBottom: number;
+  edge: { x: number; y: number };
+  sub: { x: number; y: number };
+}
+
+const wide: Layout = {
+  name: 'wide',
+  w: 528,
+  h: 392,
+  nodes: [0, 192, 384].map(x => ({ x, y: 0, w: 144, h: 56 })),
+  port: 'gateway :3101',
+  connect: { x: 144, y: 152, w: 240, h: 88 },
+  icon: 36,
+  devices: [24, 288].map(x => ({ x, y: 336, w: 216, h: 56 })),
+  busTop: 104,
+  busBottom: 288,
+  edge: { x: 276, y: 120 },
+  sub: { x: 276, y: 256 }
+};
+
+const compact: Layout = {
+  name: 'compact',
+  w: 326,
+  h: 352,
+  nodes: [0, 117, 234].map(x => ({ x, y: 0, w: 92, h: 56 })),
+  port: ':3101',
+  connect: { x: 33, y: 136, w: 260, h: 80 },
+  icon: 32,
+  devices: [5, 171].map(x => ({ x, y: 296, w: 150, h: 56 })),
+  busTop: 96,
+  busBottom: 256,
+  edge: { x: 175, y: 108 },
+  sub: { x: 175, y: 228 }
+};
+
+const clients = [
+  { name: 'Shadowrocket', os: 'iOS', icon: 'phone' as const },
+  { name: 'v2rayN', os: 'Windows', icon: 'laptop' as const }
+];
+
+const cx = (b: Box) => b.x + b.w / 2;
+
+const paths = (l: Layout) => {
+  const mid = cx(l.connect);
+  const top = l.connect.y;
+  const bottom = l.connect.y + l.connect.h;
+  const nodeBottom = l.nodes[0]!.y + l.nodes[0]!.h;
+  const deviceTop = l.devices[0]!.y;
+  return {
+    sync: l.nodes.map(n => (cx(n) === mid ? `M ${mid} ${nodeBottom} V ${top}` : `M ${cx(n)} ${nodeBottom} V ${l.busTop} H ${mid} V ${top}`)),
+    sub: l.devices.map(d => `M ${mid} ${bottom} V ${l.busBottom} H ${cx(d)} V ${deviceTop}`),
+    // the drawn wires: drops, bus and arrow above; the split below
+    gray: [...l.nodes.map(n => `M ${cx(n)} ${nodeBottom} V ${l.busTop}`), `M ${cx(l.nodes[0]!)} ${l.busTop} H ${cx(l.nodes.at(-1)!)}`],
+    grayArrow: `M ${mid} ${l.busTop} V ${top - 5}`,
+    green: [`M ${mid} ${bottom} V ${l.busBottom}`, `M ${cx(l.devices[0]!)} ${l.busBottom} H ${cx(l.devices.at(-1)!)}`],
+    greenArrows: l.devices.map(d => `M ${cx(d)} ${l.busBottom} V ${deviceTop - 5}`)
+  };
+};
+
+const at = (b: Box) => `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;
+---
+
+<div class="overflow-hidden rounded-[14px] border border-line bg-term shadow-[0_30px_90px_-40px_var(--color-accent-glow)] max-sm:rounded-xl">
+  <div class="flex h-10 items-center justify-between border-b border-hairline px-4 font-mono text-xs text-subtle max-sm:h-9 max-sm:px-3.5 max-sm:text-[11px]">
+    <span class="inline-flex items-center gap-2"><span class="inx-dot size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent-glow)]"></span>{dict.diagram.online}</span>
+    <span>{dict.diagram.sync}</span>
+  </div>
+  {
+    [wide, compact].map(l => {
+      const p = paths(l);
+      return (
+        <div class:list={['py-7 max-sm:py-5', l.name === 'wide' ? 'max-sm:hidden' : 'sm:hidden']}>
+          <div class="inx-diagram relative mx-auto text-sm leading-5" style={`width:${l.w}px;height:${l.h}px`}>
+            <svg class="absolute inset-0 overflow-visible" width={l.w} height={l.h} viewBox={`0 0 ${l.w} ${l.h}`} fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={`${dict.diagram.syncLabel}；${clients.map(c => dict.diagram.subLabel(c.name)).join('；')}`}>
+              <defs>
+                <marker id={`inx-arrow-gray-${l.name}`} orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible">
+                  <path d="M0 0 L4 2 L0 4 Z" fill="var(--color-wire)" />
+                </marker>
+                <marker id={`inx-arrow-green-${l.name}`} orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible">
+                  <path d="M0 0 L4 2 L0 4 Z" fill="var(--color-accent)" />
+                </marker>
+              </defs>
+              <g stroke="var(--color-wire)">
+                {p.gray.map(d => (
+                  <path d={d} />
+                ))}
+                <path d={p.grayArrow} marker-end={`url(#inx-arrow-gray-${l.name})`} />
+              </g>
+              <g stroke="var(--color-accent)">
+                {p.green.map(d => (
+                  <path d={d} />
+                ))}
+                {p.greenArrows.map(d => (
+                  <path d={d} marker-end={`url(#inx-arrow-green-${l.name})`} />
+                ))}
+              </g>
+            </svg>
+
+            {p.sync.map((d, i) => (
+              <div class:list={['inx-pk', i === 1 ? `inx-pk-mid-${l.name}` : 'inx-pk-sync']} style={`offset-path:path('${d}')`} aria-hidden="true" />
+            ))}
+            {p.sub.map(d => (
+              <div class="inx-pk inx-pk-sub" style={`offset-path:path('${d}')`} aria-hidden="true" />
+            ))}
+
+            {l.nodes.map((n, i) => (
+              <div class:list={['absolute flex items-center rounded-[10px] border border-line bg-surface py-2', l.name === 'wide' ? 'gap-2.5 px-3' : 'gap-2 px-2.5']} style={at(n)}>
+                <span class="inx-dot size-1.5 shrink-0 rounded-full bg-accent" />
+                <span>
+                  <b class="font-semibold text-fg">node-{i + 1}</b>
+                  <br />
+                  <span class="font-mono text-[11px] text-subtle">{l.port}</span>
+                </span>
+              </div>
+            ))}
+
+            <div class="inx-glow pointer-events-none absolute rounded-xl shadow-[0_0_48px_-4px_var(--color-accent-glow)]" style={at(l.connect)} aria-hidden="true" />
+            <div class="absolute flex items-center justify-center gap-3 rounded-xl border border-accent-line bg-accent-tint px-4 py-3" style={at(l.connect)}>
+              <img src="/inx-app.svg" alt="" width={l.icon} height={l.icon} class="shrink-0 rounded-[9px]" />
+              <span>
+                <b class="text-base font-semibold text-fg">INX Connect</b>
+                <br />
+                <span class="font-mono text-xs text-muted">{dict.diagram.controller}</span>
+              </span>
+            </div>
+
+            {l.devices.map((d, i) => (
+              <>
+                <div class:list={['absolute flex items-center rounded-[10px] border border-line bg-surface py-2 text-muted', l.name === 'wide' ? 'gap-3 px-3.5' : 'gap-2.5 px-3']} style={at(d)}>
+                  <Icon name={clients[i]!.icon} size={18} stroke={1.8} class="shrink-0" />
+                  <span>
+                    <b class="font-semibold text-fg">{clients[i]!.name}</b>
+                    <br />
+                    <span class="font-mono text-[11px] text-subtle">{clients[i]!.os}</span>
+                  </span>
+                </div>
+                <div class="inx-ring pointer-events-none absolute rounded-[10px] border border-accent shadow-[0_0_24px_-4px_var(--color-accent-glow)]" style={at(d)} aria-hidden="true" />
+              </>
+            ))}
+
+            <div class="absolute font-mono text-xs leading-4 whitespace-nowrap text-subtle" style={`left:${l.edge.x}px;top:${l.edge.y}px`} aria-hidden="true">
+              {dict.diagram.edge}
+            </div>
+            <div class="absolute font-mono text-xs leading-4 text-accent" style={`left:${l.sub.x}px;top:${l.sub.y}px`} aria-hidden="true">
+              /sub
+            </div>
+          </div>
+        </div>
+      );
+    })
+  }
+</div>
+
+<style is:global>
+  .inx-pk {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    box-shadow: 0 0 10px 2px var(--color-accent-glow);
+    offset-anchor: 50% 50%;
+    offset-rotate: 0deg;
+    offset-distance: 0%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .inx-pk-sync {
+    animation: inx-sync 3.2s linear infinite;
+  }
+  /* the middle packet's path is shorter, so it starts later and all three arrive at 40% */
+  .inx-pk-mid-wide {
+    animation: inx-sync-mid-wide 3.2s linear infinite;
+  }
+  .inx-pk-mid-compact {
+    animation: inx-sync-mid-compact 3.2s linear infinite;
+  }
+  .inx-pk-sub {
+    animation: inx-sub 3.2s linear infinite;
+  }
+  .inx-glow {
+    opacity: 0.25;
+    animation: inx-glow 3.2s ease-in-out infinite;
+  }
+  .inx-ring {
+    opacity: 0;
+    animation: inx-ring 3.2s ease-out infinite;
+  }
+  .inx-dot {
+    animation: inx-dot 2.4s ease-in-out infinite;
+  }
+  @keyframes inx-sync {
+    0% {
+      offset-distance: 0%;
+      opacity: 0;
+    }
+    5%,
+    35% {
+      opacity: 1;
+    }
+    40%,
+    100% {
+      offset-distance: 100%;
+      opacity: 0;
+    }
+  }
+  @keyframes inx-sync-mid-wide {
+    0%,
+    27% {
+      offset-distance: 0%;
+      opacity: 0;
+    }
+    29%,
+    36% {
+      opacity: 1;
+    }
+    40%,
+    100% {
+      offset-distance: 100%;
+      opacity: 0;
+    }
+  }
+  @keyframes inx-sync-mid-compact {
+    0%,
+    24% {
+      offset-distance: 0%;
+      opacity: 0;
+    }
+    26%,
+    36% {
+      opacity: 1;
+    }
+    40%,
+    100% {
+      offset-distance: 100%;
+      opacity: 0;
+    }
+  }
+  @keyframes inx-glow {
+    0%,
+    36% {
+      opacity: 0.25;
+    }
+    46% {
+      opacity: 1;
+    }
+    72%,
+    100% {
+      opacity: 0.25;
+    }
+  }
+  @keyframes inx-sub {
+    0%,
+    48% {
+      offset-distance: 0%;
+      opacity: 0;
+    }
+    52%,
+    76% {
+      opacity: 1;
+    }
+    80%,
+    100% {
+      offset-distance: 100%;
+      opacity: 0;
+    }
+  }
+  @keyframes inx-ring {
+    0%,
+    78% {
+      opacity: 0;
+    }
+    84% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes inx-dot {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .inx-pk,
+    .inx-ring {
+      display: none;
+    }
+    .inx-glow {
+      animation: none;
+      opacity: 0.6;
+    }
+    .inx-dot {
+      animation: none;
+    }
+  }
+</style>

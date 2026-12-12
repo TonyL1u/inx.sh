@@ -1,0 +1,15 @@
+---
+import type { GetStaticPaths } from 'astro';
+
+import DocPage from '../../layouts/Docs.astro';
+import { docsFor, slugOf } from '../../lib/docs';
+
+export const getStaticPaths = (async () => {
+  const docs = await docsFor('zh');
+  return docs.map(doc => ({ params: { slug: slugOf(doc) || undefined }, props: { doc, docs } }));
+}) satisfies GetStaticPaths;
+
+const { doc, docs } = Astro.props;
+---
+
+<DocPage locale="zh" doc={doc} docs={docs} />

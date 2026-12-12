@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Text to copy. Leave out to copy the nearest code block. */
+  text?: string;
+  label: string;
+  done: string;
+  class?: string;
+  size?: number;
+}
+
+const { text, label, done, class: className, size = 16 } = Astro.props;
+---
+
+<button type="button" class:list={['copy group inline-flex shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-muted transition-colors hover:border-line-strong hover:text-fg data-[copied]:text-accent', className]} data-copy={text} data-done={done} aria-label={label}>
+  <Icon name="copy" size={size} class="group-data-[copied]:hidden" />
+  <Icon name="check" size={size} stroke={2.4} class="hidden group-data-[copied]:block" />
+  <span class="sr-only" aria-live="polite"></span>
+</button>

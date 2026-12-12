@@ -1,0 +1,18 @@
+---
+import type { Dict } from '../i18n';
+import { connectCommand } from '../i18n';
+import CopyButton from './CopyButton.astro';
+
+interface Props {
+  dict: Dict;
+  id?: string;
+  class?: string;
+}
+
+const { dict, id, class: className } = Astro.props;
+---
+
+<div id={id} class:list={['flex h-[60px] items-center gap-3 rounded-xl border border-accent-line bg-term pr-[7px] pl-5 font-mono text-sm shadow-[0_0_0_4px_var(--color-accent-soft),0_24px_70px_-30px_var(--color-accent-glow)] max-sm:h-14 max-sm:pl-4 max-sm:text-[13px]', className]}>
+  <span class="no-scrollbar min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-fg max-sm:mask-[linear-gradient(90deg,#000_84%,transparent)]"><span class="text-accent select-none">$ </span>{connectCommand}</span>
+  <CopyButton text={connectCommand} label={dict.copy.label} done={dict.copy.done} class="size-11 max-sm:size-10" />
+</div>

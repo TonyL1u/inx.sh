@@ -1,0 +1,147 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+@theme {
+  --font-sans: 'Inter Variable', Inter, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: #09090b;
+  --color-term: #0c0c0e;
+  --color-surface: #111113;
+  --color-raised: #18181b;
+  --color-hairline: #1f1f23;
+  --color-line: #27272a;
+  --color-line-strong: #3f3f46;
+  --color-wire: #52525b;
+  --color-fg: #f4f4f5;
+  --color-muted: #a1a1aa;
+  --color-subtle: #8e8e98;
+  --color-accent: #3ddc97;
+  --color-on-accent: #04130c;
+  --color-accent-soft: rgb(61 220 151 / 0.08);
+  --color-accent-line: rgb(61 220 151 / 0.38);
+  --color-accent-glow: rgb(61 220 151 / 0.3);
+  --color-accent-tint: rgb(16 29 25);
+  --color-warn: #fcd34d;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-bg);
+    scroll-padding-top: 88px;
+  }
+  body {
+    @apply bg-bg font-sans text-[15px] leading-[1.65] text-fg antialiased sm:text-base;
+  }
+  a {
+    @apply text-muted transition-colors hover:text-fg;
+  }
+  :where(a, button, summary):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+@utility grid-bg {
+  background-image: linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: center top;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Docs prose: Markdown has no classes, so style the elements under .prose. */
+.prose {
+  @apply text-[15px] leading-[1.75] text-muted sm:text-base;
+
+  & > :first-child {
+    margin-top: 0;
+  }
+  & h2 {
+    @apply mt-14 mb-4 scroll-mt-24 text-2xl leading-tight font-semibold tracking-tight text-fg;
+  }
+  & h3 {
+    @apply mt-10 mb-3 scroll-mt-24 text-lg font-semibold text-fg;
+  }
+  & p {
+    @apply my-4;
+  }
+  & strong {
+    @apply font-semibold text-fg;
+  }
+  & a {
+    @apply text-accent underline decoration-accent-line underline-offset-4 hover:decoration-accent;
+  }
+  & ul,
+  & ol {
+    @apply my-4 flex flex-col gap-2 pl-6;
+  }
+  & ul {
+    @apply list-disc marker:text-line-strong;
+  }
+  & ol {
+    @apply list-decimal marker:font-mono marker:text-[13px] marker:text-accent;
+  }
+  & :not(pre) > code {
+    @apply rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.85em] text-fg;
+  }
+  & pre {
+    @apply no-scrollbar my-0 overflow-x-auto bg-term! px-5 py-4 font-mono text-[13px] leading-[1.7];
+  }
+  & pre code {
+    @apply text-fg;
+  }
+  & .code {
+    @apply my-6 flex flex-col overflow-hidden rounded-xl border border-line bg-term;
+  }
+  & .code-head {
+    @apply order-first flex h-10 items-center justify-between border-b border-hairline pr-1.5 pl-4 font-mono text-xs text-subtle;
+  }
+  & table {
+    @apply my-6 w-full border-collapse text-left text-sm;
+  }
+  & thead th {
+    @apply border-b border-line pb-2.5 font-mono text-xs font-medium text-subtle;
+  }
+  & tbody td,
+  & tbody th {
+    @apply border-b border-hairline py-3 pr-4 align-top;
+  }
+  & tbody th,
+  & tbody td:first-child {
+    @apply font-medium text-fg;
+  }
+  & blockquote {
+    @apply my-6 rounded-xl border border-line bg-surface px-5 py-4 text-[15px];
+  }
+  & blockquote > :first-child {
+    @apply mt-0;
+  }
+  & blockquote > :last-child {
+    @apply mb-0;
+  }
+  & blockquote.note {
+    @apply border-accent-line bg-accent-soft;
+  }
+  & blockquote.warn {
+    @apply border-warn/35 bg-warn/5;
+  }
+  & .callout-title {
+    @apply mb-1 block font-semibold text-fg;
+  }
+}
+
+.code-copy {
+  @apply inline-flex size-8 items-center justify-center rounded-md text-subtle transition-colors hover:bg-raised hover:text-fg data-[copied]:text-accent;
+}

@@ -15,7 +15,7 @@ export default defineConfig([
   tseslint.configs.strict,
   tseslint.configs.stylistic,
   pluginPrettierRecommended,
-  globalIgnores(['**/dist', '**/drizzle', '**/.next', '**/*.js']),
+  globalIgnores(['**/dist', '**/drizzle', '**/.next', '**/.astro', '**/*.js']),
   {
     plugins: {
       'simple-import-sort': pluginSimpleImportSort

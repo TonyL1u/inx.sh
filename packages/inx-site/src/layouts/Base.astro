@@ -1,0 +1,70 @@
+---
+import '../styles/global.css';
+
+import Footer from '../components/Footer.astro';
+import Nav from '../components/Nav.astro';
+import { type Locale, switchPath, t } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  section?: string;
+}
+
+const { locale, title, description, section } = Astro.props;
+const dict = t(locale);
+const pageTitle = title ? `${title} · ${locale === 'zh' ? '映界 INX' : 'INX'}` : dict.meta.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const alternates = [
+  { lang: 'zh-CN', href: new URL(switchPath(Astro.url.pathname, 'zh'), Astro.site) },
+  { lang: 'en', href: new URL(switchPath(Astro.url.pathname, 'en'), Astro.site) }
+];
+---
+
+<!doctype html>
+<html lang={dict.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description ?? dict.meta.description} />
+    <meta name="theme-color" content="#09090b" />
+    <link rel="canonical" href={canonical} />
+    {alternates.map(a => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description ?? dict.meta.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body>
+    <Nav dict={dict} locale={locale} section={section} />
+    <slot />
+    <Footer dict={dict} locale={locale} />
+    <script>
+      // Copy buttons: data-copy holds the text, or else the button sits in a code block.
+      document.addEventListener('click', async event => {
+        const button = (event.target as Element | null)?.closest<HTMLButtonElement>('button.copy');
+        if (!button) return;
+        const text = button.dataset.copy ?? button.closest('.code')?.querySelector('pre')?.textContent ?? '';
+        try {
+          await navigator.clipboard.writeText(text.replace(/\n$/, ''));
+        } catch {
+          return;
+        }
+        button.dataset.copied = '';
+        const live = button.querySelector('[aria-live]');
+        if (live) live.textContent = button.dataset.done ?? '';
+        clearTimeout(Number(button.dataset.timer));
+        button.dataset.timer = String(
+          setTimeout(() => {
+            delete button.dataset.copied;
+            if (live) live.textContent = '';
+          }, 1600)
+        );
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,150 @@
+---
+import { connectCommand, github, type Locale, localePath, t } from '../i18n';
+import CommandBox from './CommandBox.astro';
+import CopyButton from './CopyButton.astro';
+import HeroDiagram from './HeroDiagram.astro';
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+const docs = localePath(locale, '/docs/');
+/** `code` spans in a FAQ answer */
+const parts = (text: string) => text.split('`').map((s, i) => ({ code: i % 2 === 1, s }));
+const eyebrow = 'm-0 font-mono text-[13px] text-accent';
+const h2 = 'mt-3 text-[42px] leading-[1.2] font-bold tracking-[-0.02em] max-sm:text-[28px] max-sm:leading-[1.25]';
+const section = 'mx-auto max-w-[1200px] px-5 py-[104px] sm:px-8 max-sm:py-16';
+---
+
+<main>
+  <section id="top" class="grid-bg relative overflow-hidden">
+    <div class="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-16 px-5 pt-24 pb-[104px] sm:px-8 min-[1120px]:grid-cols-[minmax(0,1fr)_576px] max-[1119px]:gap-12 max-sm:gap-8 max-sm:pt-12 max-sm:pb-14">
+      <div class="max-[1119px]:mx-auto max-[1119px]:w-full max-[1119px]:max-w-[576px]">
+        <span class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-[5px] font-mono text-xs text-muted"><span class="size-1.5 rounded-full bg-accent shadow-[0_0_10px_var(--color-accent-glow)]"></span>{dict.hero.pill}</span>
+        <h1 class="mt-6 text-[56px] leading-[1.15] font-bold tracking-[-0.025em] max-sm:mt-5 max-sm:text-[32px] max-sm:leading-[1.2]">{dict.hero.title[0]}<br /><span class="text-accent">{dict.hero.title[1]}</span></h1>
+        <p class="mt-5 text-lg leading-[1.7] text-muted max-sm:mt-4 max-sm:text-base">{dict.hero.lead}</p>
+        <CommandBox dict={dict} id="install" class="mt-9 max-sm:mt-7" />
+        <div class="mt-6 flex gap-3 max-sm:grid max-sm:grid-cols-2">
+          <a href={docs} class="inline-flex h-[46px] items-center justify-center gap-2 rounded-[10px] bg-accent px-[22px] text-[15px] font-semibold text-on-accent hover:bg-accent/90 hover:text-on-accent max-sm:h-12">{dict.hero.docs}<Icon name="arrow" stroke={2.2} /></a>
+          <a href={github} class="inline-flex h-[46px] items-center justify-center gap-2 rounded-[10px] border border-line-strong bg-surface px-5 text-[15px] font-medium text-fg hover:border-subtle max-sm:h-12"><Icon name="github" size={18} stroke={1.8} />{dict.hero.github}</a>
+        </div>
+      </div>
+      <div class="max-[1119px]:mx-auto max-[1119px]:w-full max-[1119px]:max-w-[576px]">
+        <HeroDiagram dict={dict} />
+      </div>
+    </div>
+  </section>
+
+  <section id="steps" class="border-t border-hairline">
+    <div class={section}>
+      <p class={eyebrow}>{dict.steps.eyebrow}</p>
+      <h2 class={h2}>{dict.steps.title}</h2>
+      <div class="mt-12 grid gap-6 md:grid-cols-3 max-sm:mt-8 max-sm:gap-4">
+        {
+          dict.steps.items.map((s, i) => (
+            <div class="flex flex-col gap-3 rounded-xl border border-hairline bg-surface p-7 max-sm:p-6">
+              <span class="font-mono text-sm text-accent">0{i + 1}</span>
+              <h3 class="text-xl leading-[1.4] font-semibold">{s.title}</h3>
+              <p class="flex-1 text-[15px] text-muted">{s.body}</p>
+              <code class="block rounded-lg border border-line bg-bg px-3 py-2.5 font-mono text-[13px] leading-5 wrap-anywhere text-fg">{s.code}</code>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="border-t border-hairline">
+    <div class={section}>
+      <p class={eyebrow}>{dict.features.eyebrow}</p>
+      <h2 class={h2}>{dict.features.title}</h2>
+      <div class="mt-12 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-3 max-sm:mt-8">
+        {
+          dict.features.items.map(f => (
+            <div class="flex flex-col gap-3 bg-bg p-8 max-sm:p-6">
+              <span class="flex size-10 items-center justify-center rounded-[10px] bg-accent-soft text-accent">
+                <Icon name={f.icon as IconName} size={20} />
+              </span>
+              <h3 class="mt-1 text-lg leading-[1.4] font-semibold">{f.title}</h3>
+              <p class="text-[15px] text-muted">{f.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="security" class="border-t border-hairline">
+    <div class:list={[section, 'grid grid-cols-1 items-center gap-16 lg:grid-cols-2 max-lg:gap-10']}>
+      <div>
+        <p class={eyebrow}>{dict.security.eyebrow}</p>
+        <h2 class={h2}>{dict.security.title}</h2>
+        <p class="mt-4 text-[17px] text-muted max-sm:text-base">{dict.security.body}</p>
+        <ul class="mt-7 flex flex-col gap-3.5 text-[15px]">
+          {
+            dict.security.checks.map(c => (
+              <li class="flex items-start gap-3">
+                <Icon name="check" size={18} stroke={2.4} class="mt-1 shrink-0 text-accent" />
+                {c}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="overflow-hidden rounded-[14px] border border-line bg-term font-mono text-[13px] leading-[22px] max-sm:text-xs max-sm:leading-5">
+        <div class="flex items-center justify-between gap-4 border-b border-hairline px-5 py-3 text-xs text-subtle max-sm:px-4"><span>{dict.security.card.title}</span><span>POST /api/machines</span></div>
+        <div class="flex flex-col gap-3.5 p-5 text-muted max-sm:p-4">
+          <div class="truncate text-fg"><span class="text-accent">› </span>inx-pair-eyJlbmRwb2ludCI6…</div>
+          {
+            dict.security.card.rows.map((r, i) => (
+              <div class="flex justify-between gap-4">
+                <span>
+                  <span class="text-subtle">[{i + 1}/3]</span> {r.step}
+                  <br />
+                  <span class="pl-[6ch] text-subtle">{r.note}</span>
+                </span>
+                <span class="whitespace-nowrap text-accent">{r.result}</span>
+              </div>
+            ))
+          }
+          <div class="border-t border-dashed border-line pt-3.5 text-fg">{dict.security.card.saved}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="border-t border-hairline">
+    <div class={section}>
+      <p class={eyebrow}>{dict.faq.eyebrow}</p>
+      <h2 class={h2}>{dict.faq.title}</h2>
+      <div class="mt-10 grid gap-x-16 gap-y-10 md:grid-cols-2 max-sm:mt-8 max-sm:gap-y-8">
+        {
+          dict.faq.items.map(f => (
+            <div class="border-t border-line pt-6">
+              <h3 class="text-lg font-semibold">{f.q}</h3>
+              <p class="mt-2.5 text-[15px] text-muted">{parts(f.a).map(p => (p.code ? <code class="font-mono text-[13px] text-fg">{p.s}</code> : p.s))}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-hairline">
+    <div class="mx-auto max-w-[1200px] px-5 py-24 sm:px-8 max-sm:py-14">
+      <div class="flex items-center justify-between gap-8 rounded-2xl border border-accent-line bg-term bg-[linear-gradient(rgb(255_255_255/0.03)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.03)_1px,transparent_1px)] bg-size-[32px_32px] p-12 max-lg:flex-col max-lg:items-start max-sm:gap-6 max-sm:p-6">
+        <div>
+          <h2 class="text-[32px] leading-[1.25] font-bold tracking-[-0.02em] max-sm:text-2xl">{dict.cta.title}</h2>
+          <p class="mt-2 text-muted">{dict.cta.body}</p>
+        </div>
+        <div class="flex max-w-full items-center gap-4 rounded-[10px] border border-line bg-bg py-2 pr-2 pl-5 font-mono text-sm max-lg:w-full max-sm:pl-4 max-sm:text-[13px]">
+          <span class="no-scrollbar min-w-0 flex-1 overflow-x-auto whitespace-nowrap"><span class="text-accent select-none">$ </span>{connectCommand}</span>
+          <CopyButton text={connectCommand} label={dict.copy.label} done={dict.copy.done} class="size-11" size={15} />
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

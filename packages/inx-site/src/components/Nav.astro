@@ -1,0 +1,64 @@
+---
+import { type Dict, github, type Locale, localePath, switchPath } from '../i18n';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+
+interface Props {
+  dict: Dict;
+  locale: Locale;
+  /** the docs pages put the section name after the logo */
+  section?: string;
+}
+
+const { dict, locale, section } = Astro.props;
+const home = localePath(locale);
+const other: Locale = locale === 'zh' ? 'en' : 'zh';
+const links = [
+  { href: `${home}#steps`, label: dict.nav.steps },
+  { href: `${home}#features`, label: dict.nav.features },
+  { href: `${home}#security`, label: dict.nav.security },
+  { href: localePath(locale, '/docs/'), label: dict.nav.docs }
+];
+---
+
+<header class="sticky top-0 z-30 border-b border-hairline bg-bg/85 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-[1200px] items-center gap-8 px-5 sm:px-8 max-sm:h-14">
+    <a href={home} class="flex items-center gap-2.5 text-fg hover:text-fg" aria-label={dict.homeLabel}>
+      <Logo class="h-[18px] w-auto max-sm:h-4" />
+      <span class="h-3.5 w-px bg-line-strong"></span>
+      <span class="text-sm text-muted">{section ?? dict.brand}</span>
+    </a>
+    <nav class="flex flex-1 gap-7 text-sm max-md:hidden" aria-label={dict.nav.menu}>
+      {
+        links.map((l, i) => (
+          <a href={l.href} aria-current={section && i === links.length - 1 ? 'page' : undefined} class="aria-[current=page]:text-fg aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)] flex h-16 items-center">
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="flex items-center gap-3 max-md:ml-auto max-sm:gap-1.5">
+      <div class="flex rounded-full border border-line p-[3px] font-mono text-xs">
+        {
+          (['zh', 'en'] as const).map(l =>
+            l === locale ? (
+              <span class="rounded-full bg-line px-2.5 py-1 text-fg">{l === 'zh' ? '中' : 'EN'}</span>
+            ) : (
+              <a href={switchPath(Astro.url.pathname, other)} class="rounded-full px-2.5 py-1" hreflang={l === 'zh' ? 'zh-CN' : 'en'} aria-label={dict.nav.switchTo}>
+                {l === 'zh' ? '中' : 'EN'}
+              </a>
+            )
+          )
+        }
+      </div>
+      <a href={github} class="flex size-10 items-center justify-center" aria-label="GitHub"><Icon name="github" size={20} stroke={1.8} /></a>
+      <a href={`${home}#install`} class="inline-flex h-9 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent/90 hover:text-on-accent max-sm:hidden">{dict.nav.install}</a>
+      <details class="relative md:hidden">
+        <summary class="flex size-10 cursor-pointer list-none items-center justify-center text-muted hover:text-fg [&::-webkit-details-marker]:hidden" aria-label={dict.nav.menu}><Icon name="menu" size={20} /></summary>
+        <nav class="absolute top-12 right-0 flex w-48 flex-col rounded-xl border border-line bg-surface p-2 text-sm shadow-2xl" aria-label={dict.nav.menu}>
+          {links.map(l => <a href={l.href} class="rounded-lg px-3 py-2 hover:bg-raised">{l.label}</a>)}
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>

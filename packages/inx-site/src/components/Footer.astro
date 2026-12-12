@@ -1,0 +1,65 @@
+---
+import { type Dict, github, type Locale, localePath, switchPath } from '../i18n';
+import Logo from './Logo.astro';
+
+interface Props {
+  dict: Dict;
+  locale: Locale;
+}
+
+const { dict, locale } = Astro.props;
+const home = localePath(locale);
+const doc = (slug: string) => localePath(locale, `/docs/${slug}/`);
+const columns = [
+  {
+    title: dict.footer.product,
+    links: [
+      { href: `${home}#steps`, label: dict.nav.steps },
+      { href: `${home}#features`, label: dict.nav.features },
+      { href: `${home}#security`, label: dict.nav.security }
+    ]
+  },
+  {
+    title: dict.footer.docs,
+    links: [
+      { href: localePath(locale, '/docs/'), label: dict.nav.steps },
+      { href: doc('controller'), label: locale === 'zh' ? '安装主控' : 'Install the controller' },
+      { href: doc('gateway'), label: locale === 'zh' ? '安装网关与配对' : 'Gateway and pairing' },
+      { href: doc('subscriptions'), label: locale === 'zh' ? '订阅' : 'Subscriptions' }
+    ]
+  },
+  {
+    title: dict.footer.links,
+    links: [
+      { href: github, label: 'GitHub' },
+      { href: `${github}/releases`, label: dict.footer.releases },
+      { href: 'https://hub.docker.com/r/inxsh/inx-connect', label: 'Docker Hub' }
+    ]
+  }
+];
+---
+
+<footer class="border-t border-hairline">
+  <div class="mx-auto max-w-[1200px] px-5 pt-16 pb-10 sm:px-8 max-sm:pt-12">
+    <div class="grid grid-cols-2 gap-8 text-sm md:grid-cols-4">
+      <div class="flex flex-col gap-3 max-md:col-span-2">
+        <span class="flex items-center gap-2.5 text-fg"><Logo class="h-4 w-auto" label="INX" /><span class="text-subtle">{dict.brand}</span></span>
+        <span class="text-muted">{dict.footer.tagline}</span>
+      </div>
+      {
+        columns.map(c => (
+          <div class="flex flex-col gap-2.5">
+            <span class="font-mono text-xs text-subtle">{c.title}</span>
+            {c.links.map(l => (
+              <a href={l.href}>{l.label}</a>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+    <div class="mt-14 flex justify-between gap-4 border-t border-hairline pt-6 font-mono text-xs text-subtle max-sm:mt-10 max-sm:flex-col">
+      <span>{locale === 'zh' ? '映界 INX Connect' : 'INX Connect'} · inx.sh</span>
+      <span>{dict.footer.language} · <a href={switchPath(Astro.url.pathname, locale === 'zh' ? 'en' : 'zh')} hreflang={locale === 'zh' ? 'en' : 'zh-CN'}>{locale === 'zh' ? 'English' : '中文'}</a></span>
+    </div>
+  </div>
+</footer>

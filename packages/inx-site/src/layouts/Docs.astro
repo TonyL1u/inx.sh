@@ -1,0 +1,111 @@
+---
+import { render } from 'astro:content';
+
+import Icon from '../components/Icon.astro';
+import { github, type Locale, t } from '../i18n';
+import { type Doc, docPath, groupsOf } from '../lib/docs';
+import Base from './Base.astro';
+
+interface Props {
+  locale: Locale;
+  doc: Doc;
+  docs: Doc[];
+}
+
+const { locale, doc, docs } = Astro.props;
+const dict = t(locale);
+const { Content, headings } = await render(doc);
+const toc = headings.filter(h => h.depth === 2);
+const index = docs.findIndex(d => d.id === doc.id);
+const prev = docs[index - 1];
+const next = docs[index + 1];
+const groupName = dict.docs.groups[doc.data.group];
+const edit = `${github}/edit/main/packages/inx-site/${doc.filePath}`;
+---
+
+<Base locale={locale} title={doc.data.title} description={doc.data.description} section={dict.docs.title}>
+  <div class="mx-auto grid max-w-[1280px] items-start gap-12 px-5 pt-12 pb-20 sm:px-8 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,760px)_200px] max-lg:gap-6 max-sm:pt-6">
+    <details class="group rounded-xl border border-line bg-surface lg:hidden">
+      <summary class="flex h-12 cursor-pointer list-none items-center justify-between px-4 text-sm [&::-webkit-details-marker]:hidden">
+        <span><span class="font-mono text-xs text-subtle">{groupName} /</span> <span class="font-medium text-fg">{doc.data.title}</span></span>
+        <Icon name="menu" class="text-muted" />
+      </summary>
+      <nav class="flex flex-col gap-6 border-t border-hairline p-3 pb-4 text-sm" aria-label={dict.docs.sidebar}>
+        {
+          groupsOf(docs).map(g => (
+            <div class="flex flex-col gap-0.5">
+              <span class="px-2.5 pb-1.5 font-mono text-[11px] tracking-[0.06em] text-subtle">{dict.docs.groups[g.group]}</span>
+              {g.docs.map(d => (
+                <a href={docPath(locale, d)} aria-current={d.id === doc.id ? 'page' : undefined} class="rounded-md px-2.5 py-1.5 aria-[current=page]:bg-raised aria-[current=page]:font-medium aria-[current=page]:text-fg">
+                  {d.data.title}
+                </a>
+              ))}
+            </div>
+          ))
+        }
+      </nav>
+    </details>
+
+    <nav class="sticky top-[112px] flex max-h-[calc(100vh-136px)] flex-col gap-7 overflow-y-auto text-sm max-lg:hidden" aria-label={dict.docs.sidebar}>
+      {
+        groupsOf(docs).map(g => (
+          <div class="flex flex-col gap-0.5">
+            <span class="px-2.5 pb-1.5 font-mono text-[11px] tracking-[0.06em] text-subtle">{dict.docs.groups[g.group]}</span>
+            {g.docs.map(d => (
+              <a href={docPath(locale, d)} aria-current={d.id === doc.id ? 'page' : undefined} class="flex items-center justify-between rounded-md px-2.5 py-1.5 aria-[current=page]:bg-raised aria-[current=page]:font-medium aria-[current=page]:text-fg">
+                {d.data.title}
+                {d.id === doc.id && <span class="size-1.5 rounded-full bg-accent" />}
+              </a>
+            ))}
+          </div>
+        ))
+      }
+    </nav>
+
+    <article class="min-w-0">
+      <p class="font-mono text-xs text-subtle">{dict.docs.title} / {groupName}</p>
+      <h1 class="mt-2.5 text-4xl leading-[1.25] font-bold tracking-[-0.02em] max-sm:text-[28px]">{doc.data.title}</h1>
+      <p class="mt-4 text-[17px] text-muted max-sm:text-base">{doc.data.description}</p>
+      <div class="prose mt-10">
+        <Content />
+      </div>
+
+      <div class="mt-14 grid gap-4 sm:grid-cols-2">
+        {
+          prev ? (
+            <a href={docPath(locale, prev)} class="flex flex-col gap-1 rounded-[10px] border border-line px-5 py-4 hover:border-line-strong">
+              <span class="font-mono text-xs text-subtle">{dict.docs.prev}</span>
+              <span class="font-semibold text-fg">{prev.data.title}</span>
+            </a>
+          ) : (
+            <span class="max-sm:hidden" />
+          )
+        }
+        {
+          next && (
+            <a href={docPath(locale, next)} class="flex flex-col gap-1 rounded-[10px] border border-line px-5 py-4 text-right hover:border-line-strong">
+              <span class="font-mono text-xs text-subtle">{dict.docs.next}</span>
+              <span class="font-semibold text-fg">{next.data.title}</span>
+            </a>
+          )
+        }
+      </div>
+      <p class="mt-8 text-sm"><a href={edit}>{dict.docs.edit}</a></p>
+    </article>
+
+    {
+      toc.length > 0 && (
+        <aside class="sticky top-[112px] text-[13px] max-xl:hidden">
+          <p class="mb-2.5 font-mono text-[11px] tracking-[0.06em] text-subtle">{dict.docs.toc}</p>
+          <nav class="flex flex-col gap-2 border-l border-line" aria-label={dict.docs.toc}>
+            {toc.map(h => (
+              <a href={`#${h.slug}`} class="-ml-px border-l border-transparent pl-3.5 hover:border-line-strong">
+                {h.text}
+              </a>
+            ))}
+          </nav>
+        </aside>
+      )
+    }
+  </div>
+</Base>
